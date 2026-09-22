@@ -74,12 +74,18 @@ Exits with code 1 if coverage is below `--min` threshold.
 
 ## Pipeline
 
+ds-coverage measures whether the codebase actually imports the system:
+
 ```
-design-system-ai-starter → define tokens
-figma-to-design-md       → extract from Figma
-ds-lint                  → enforce in code
-ds-coverage              → measure adoption ← you are here
-ds-health                → check live site
+figma-to-design-md extracts the spec
+ds-context packs it for the model
+ui-repair patches design-system violations
+ds-eval scores whether the agent followed the system
+prompt-regress diffs two prompt versions
+
+ds-lint blocks raw values
+ds-coverage measures adoption  ← you are here
+ds-health checks the live page
 ```
 
 ## License
