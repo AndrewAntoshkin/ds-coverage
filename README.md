@@ -1,93 +1,35 @@
 # ds-coverage
 
-Measure design system component adoption across your codebase. Find which components are used, unused, or duplicated.
+Measure real design-system component adoption across your codebase, track trends between releases, detect native HTML fallbacks, and pinpoint local component duplicates with file paths.
 
-Adoption is the #1 challenge in design systems. ds-coverage gives you the numbers.
+## Features
 
-## Install
-
-```bash
-npm i -g ds-coverage
-# or run directly
-npx ds-coverage src/ --ds @acme/ui
-```
+- **Adoption rate & component inventory coverage:** tracks both `DS / (DS + custom)` adoption and usage against an `--inventory` manifest.
+- **TypeScript-aware import scanning:** handles named imports, default subpath imports (`@acme/ui/Button`), path aliases (`@/components/ui`), and ignores `import type`.
+- **Local duplicate pinpointing:** flags local components shadowing DS components and lists the exact files importing them.
+- **Native control tracking:** counts raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>` fallbacks.
+- **Baseline diff & CI gates (`--baseline`):** compare PR adoption against `main` and fail CI on `--fail-on-drop`, `--fail-on-new-dupes`, or `--min <percent>`.
 
 ## Usage
 
 ```bash
-# Basic scan
-ds-coverage src/ --ds @acme/ui
-
-# Multiple packages
-ds-coverage . --ds @acme/ui,@acme/icons
-
-# With component inventory (to find unused)
-ds-coverage src/ --ds @acme/ui --inventory components.json
-
-# Markdown report for PR
-ds-coverage src/ --ds @acme/ui --format markdown --out coverage.md
-
-# CI threshold
-ds-coverage src/ --ds @acme/ui --inventory components.json --min 70
+npx @andrewaitken/ds-coverage src/ --ds @acme/ui
 ```
 
-## What it measures
+### Track adoption trends in CI
 
-| Metric | Description |
-|--------|-------------|
-| **Components used** | How many DS components appear in imports |
-| **Total imports** | Total number of DS import statements |
-| **Custom components** | Local components imported from relative paths |
-| **Duplicates** | Local components with same name as DS components |
-| **Unused** | DS components never imported (requires `--inventory`) |
-| **Top used** | Most frequently imported components |
-| **Least used** | Components with 1-2 imports (deprecation candidates) |
+```bash
+# Save baseline on main
+npx @andrewaitken/ds-coverage src/ --ds @acme/ui --format json --out coverage-main.json
 
-## Inventory file
-
-To detect unused components, provide a JSON file listing all DS exports:
-
-```json
-["Button", "Card", "Modal", "Tooltip", "Badge", "Input", "Select"]
-```
-
-Or an object with a `components` key:
-
-```json
-{ "components": ["Button", "Card", "Modal"] }
-```
-
-## Output formats
-
-- `terminal` (default) — summary with top/bottom lists
-- `markdown` — tables for PRs, docs, or dashboards
-- `json` — machine-readable for CI
-
-## CI integration
-
-```yaml
-# GitHub Actions
-- run: npx ds-coverage src/ --ds @acme/ui --inventory components.json --min 60
-```
-
-Exits with code 1 if coverage is below `--min` threshold.
-
-## Pipeline
-
-ds-coverage measures whether the codebase actually imports the system:
-
-```
-figma-to-design-md extracts the spec
-ds-context packs it for the model
-ui-repair patches design-system violations
-ds-eval scores whether the agent followed the system
-prompt-regress diffs two prompt versions
-
-ds-lint blocks raw values
-ds-coverage measures adoption  ← you are here
-ds-health checks the live page
+# Gate PRs against baseline & output Markdown report
+npx @andrewaitken/ds-coverage src/ --ds @acme/ui \
+  --baseline coverage-main.json \
+  --fail-on-drop \
+  --fail-on-new-dupes \
+  --format markdown --out coverage-pr.md
 ```
 
 ## License
 
-MIT
+MIT · Part of the [design-system & AI tooling suite](https://antoshkin.tech/en/projects).

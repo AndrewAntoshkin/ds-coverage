@@ -1,7 +1,7 @@
 {
   "name": "@andrewaitken/ds-coverage",
-  "version": "0.1.0",
-  "description": "Measure design system component adoption across your codebase",
+  "version": "0.2.0",
+  "description": "Measure design-system component adoption, baseline trends, native fallbacks, and local duplicates across your codebase",
   "license": "MIT",
   "author": "Andrew Antoshkin",
   "repository": {
